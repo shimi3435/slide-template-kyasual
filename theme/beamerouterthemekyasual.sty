@@ -76,7 +76,7 @@
 \progressbar@pbwd = \paperwidth
 \progressbar@pbht = 3pt
 
-% the progress bar
+% the progress bar (drawn inside the tikzpicture of the footline)
 \def\progressbar@progressbar{%
   \progressbar@tmpcounta=\insertframenumber
   \progressbar@tmpcountb=\inserttotalframenumber
@@ -85,26 +85,22 @@
   \multiply\progressbar@tmpdim by \progressbar@tmpcounta
   \divide\progressbar@tmpdim by \progressbar@tmpcountb
   \multiply\progressbar@tmpdim by 100
-
-  \begin{tikzpicture}
-    \fill[color = background_color]
-    (0pt, 0pt) rectangle ++ (\progressbar@pbwd, \progressbar@pbht);
-
-    \usebeamercolor{footline}
-    \fill [color = footline.fg] 
-    (0pt, 0pt) rectangle ++ (\progressbar@tmpdim, \progressbar@pbht);
-  \end{tikzpicture}%
+  \fill [color = footline.fg]
+  (0pt, 0pt) rectangle ++ (\progressbar@tmpdim, \progressbar@pbht);
 }
 
 % free text shown at the center of the footline: \footertext{...}
 \newcommand{\footertext}[1]{\def\insertfootertext{#1}}
 \def\insertfootertext{}
 
+% height of the footline color block,
 % horizontal margin and baseline height of the footline text
+\newdimen\footline@height
 \newdimen\footline@margin
 \newdimen\footline@baseline
+\footline@height = 0.6cm
 \footline@margin = 0.55cm
-\footline@baseline = 0.3cm
+\footline@baseline = 0.25cm
 
 \setbeamertemplate{footline}{%
   \ifnum\theframenumber=1%
@@ -113,6 +109,11 @@
   \begin{beamercolorbox}[wd=\paperwidth, ht=1cm]{page number in head/foot}
     \begin{tikzpicture}
       \useasboundingbox (0,0) rectangle(\paperwidth,\paperheight);
+
+      % the color block
+      \usebeamercolor{footline}
+      \fill [color = footline.bg]
+      (0pt, 0pt) rectangle (\paperwidth, \footline@height);
 
       % the progress bar
       \progressbar@progressbar%
