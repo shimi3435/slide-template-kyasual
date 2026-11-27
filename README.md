@@ -38,6 +38,7 @@ The following code shows a minimal example of a Beamer presentation.
 \date{\today}
 \author{Matthias Vogelgesang}
 \institute{Centre for Modern Beamer Themes}
+\footertext{Free text shown at the center of the footer}
 \begin{document}
   \maketitle
   \section{First Section}
@@ -46,3 +47,13 @@ The following code shows a minimal example of a Beamer presentation.
   \end{frame}
 \end{document}
 ```
+
+### Footer
+Every frame except the title frame has a footer:
+
+| left | center | right |
+| --- | --- | --- |
+| date (`\date`) | free text (`\footertext`) | page number |
+
+- Use `\date[short]{long}` to show a shorter date in the footer than on the title frame.
+- Leave out `\footertext` to keep the center empty.

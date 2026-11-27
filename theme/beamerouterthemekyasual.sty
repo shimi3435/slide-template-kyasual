@@ -58,14 +58,6 @@
         \insertframetitle
       };
 
-      
-      \node[above left, font=\large] at (\paperwidth+0.1cm, 0.2cm){
-        \usebeamercolor[fg]{page number in head/foot}%
-        \usebeamerfont{page number in head/foot}%
-        \insertpagenumber%
-        \footnotesize/\inserttotalframenumber
-      };
-       
     \end{tikzpicture}
   \end{beamercolorbox}
 }
@@ -104,17 +96,48 @@
   \end{tikzpicture}%
 }
 
+% free text shown at the center of the footline: \footertext{...}
+\newcommand{\footertext}[1]{\def\insertfootertext{#1}}
+\def\insertfootertext{}
+
+% horizontal margin and baseline height of the footline text
+\newdimen\footline@margin
+\newdimen\footline@baseline
+\footline@margin = 0.55cm
+\footline@baseline = 0.3cm
+
 \setbeamertemplate{footline}{%
   \ifnum\theframenumber=1%
   % This is the titleYou can't use `\prevdepth' in horizontal mode frame, do nothing
   \else
-  \begin{beamercolorbox}[wd=\paperwidth, ht=1cm]{page number in head/foot} 
+  \begin{beamercolorbox}[wd=\paperwidth, ht=1cm]{page number in head/foot}
     \begin{tikzpicture}
       \useasboundingbox (0,0) rectangle(\paperwidth,\paperheight);
 
       % the progress bar
       \progressbar@progressbar%
-      
+
+      % left: date
+      \node[anchor=base west, inner sep=0pt] at (\footline@margin, \footline@baseline){%
+        \usebeamercolor[fg]{date in head/foot}%
+        \usebeamerfont{date in head/foot}%
+        \insertshortdate%
+      };
+
+      % center: free text
+      \node[anchor=base, inner sep=0pt] at (0.5\paperwidth, \footline@baseline){%
+        \usebeamercolor[fg]{footer text in head/foot}%
+        \usebeamerfont{footer text in head/foot}%
+        \insertfootertext%
+      };
+
+      % right: page number
+      \node[anchor=base east, inner sep=0pt] at (\paperwidth-\footline@margin, \footline@baseline){%
+        \usebeamercolor[fg]{page number in head/foot}%
+        \usebeamerfont{page number in head/foot}%
+        \insertpagenumber/\inserttotalframenumber%
+      };
+
     \end{tikzpicture}
   \end{beamercolorbox}
   \fi
