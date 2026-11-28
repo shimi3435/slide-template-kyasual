@@ -57,3 +57,4 @@ Every frame except the title frame has a footer:
 
 - Use `\date[short]{long}` to show a shorter date in the footer than on the title frame.
 - Leave out `\footertext` to keep the center empty.
+- The body area ends above the footer. If a frame has more content than fits, it runs down into the footer (LaTeX reports `Overfull \vbox` in the log); reduce the content or use `\begin{frame}[shrink]{...}` to scale it down to fit.
