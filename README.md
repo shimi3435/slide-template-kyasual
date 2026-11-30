@@ -20,9 +20,9 @@ They do not include the changes in this repository.
 ## Getting Started
 
 ### Prerequisites
-- latex
-  - :) 
-- latexmk
+- XeLaTeX (TeX Live), including beamer, xeCJK (with xeCJKfntef) and ulem
+- latexmk and biber
+- pdftotext (poppler-utils), only for `make test`
 
 ### Installation
 ```bash
@@ -62,24 +62,42 @@ Every frame has a footer, except frames with the title page (`\maketitle` or
 - Use `\date[short]{long}` to show a shorter date in the footer than on the title page.
 - Leave out `\footertext` to keep the center empty. It can be changed between frames.
 - Text that is too wide for its place is scaled down to fit on one line. When it
-  has to shrink below 70%, the build log shows a `Package kyasual Warning`;
-  consider a shorter text.
-- The frame number does not change while `\pause` and other overlays step
-  through a frame. The title page counts as frame 1. A frame with
-  `[noframenumbering]` does not count up.
+  has to shrink below 70%, the build log shows a `Package kyasual Warning`
+  (once per frame and place); consider a shorter text.
+- Frame numbers count frames, not PDF pages:
+  - the number does not change while `\pause` and other overlays step through a frame;
+  - each page of an `[allowframebreaks]` frame counts as one frame (beamer's
+    standard behavior), so a frame broken into two pages uses two numbers;
+  - the title page counts as frame 1; a frame with `[noframenumbering]` does not count up.
 - The body area ends above the footer. If a frame has more content than fits,
   it runs down into the footer (LaTeX reports `Overfull \vbox` in the log);
   reduce the content or use `\begin{frame}[shrink]{...}` to scale it down to fit.
+- The title page is placed relative to the page, so it needs a second LaTeX
+  run to be in place (latexmk does this).
 
 ### Alert
 `\alert{...}` is blue in the body. In the frame title, block titles and the title
 page, which have a dark background, it stays white and is underlined instead.
+The underline (`\CJKunderline` of xeCJKfntef) breaks into lines like normal
+text, also in Japanese.
 
 ## Testing
 ```bash
 make test
 ```
-builds `tests/kyasual-test.tex` in 4:3, 16:9 and 16:10 and checks the build logs:
-the build succeeds, only the expected footer warnings appear, and no frame's
-content runs past its bottom. Open the PDFs in `tests/build/` to check the
-layout by eye; each frame of the test slides notes what to expect.
+builds each `tests/*.tex` in 4:3, 16:9 and 16:10 (`tests/run.sh`).
+
+Checked automatically, for every build:
+- the build succeeds;
+- the log has no `Overfull \hbox` or `Overfull \vbox`;
+- the footer warnings are exactly the ones listed at the top of the test file,
+  each the expected number of times;
+- in the PDF text, the footer (its `<n>/<total>`) appears exactly on the pages
+  marked to have one: each test page is marked `\expectfooter` or
+  `\expectnofooter`.
+
+Not checked automatically; check by eye in the PDFs in `tests/build/`, where
+each frame's comment in the test file says what to expect:
+- the position and size of the footer texts, and that they do not overlap;
+- the frame number shown on each page;
+- the look of `\alert` (underline, color, line breaks).
