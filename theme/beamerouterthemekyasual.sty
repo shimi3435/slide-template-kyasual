@@ -1,10 +1,12 @@
 \RequirePackage{graphicx}
 
-% Page that shows a title page; the footline is not drawn on it.
+% Output page that shows a title page; the footline is not drawn on it.
 % The title page template records the page it is typeset for (each slide of a
 % frame is typeset just before it is shipped out as its own page), so nothing
 % has to be reset afterwards, also on [plain] frames where no footline runs.
-\def\kyasual@titlepage@page{0}
+% Pages are identified by \ReadonlyShipoutCounter, the number of pages shipped
+% out so far, which unlike the page counter cannot be changed by the user.
+\def\kyasual@titlepage@page{-1}
 
 % Beamer typesets the footline once more at the start of each frame (and at
 % \begin{document}) only to measure its height. Mark that pass, so warnings
@@ -23,7 +25,7 @@
 % Title
 
 \defbeamertemplate*{title page}{crystalline}[1][]{%
-  \xdef\kyasual@titlepage@page{\the\c@page}%
+  \xdef\kyasual@titlepage@page{\the\ReadonlyShipoutCounter}%
   % Drawn relative to the page (needs a second LaTeX run), so the template
   % takes no space in the frame and does not overflow it.
   \nointerlineskip%
@@ -158,13 +160,13 @@
     \expandafter\xdef\csname footline@warned@#1\endcsname{\the\kyasual@frameid}%
     \pgfmathsetmacro\footline@percent{round(100*\footline@scale)}%
     \PackageWarningNoLine{kyasual}{Footer #1 on frame \insertframenumber\space
-      (page \the\c@page) is scaled to\MessageBreak
-      \footline@percent\space percent to fit. Consider a shorter text}%
+      (PDF page \the\numexpr\ReadonlyShipoutCounter+1\relax) is scaled\MessageBreak
+      to \footline@percent\space percent to fit. Consider a shorter text}%
   \fi
   \fi}
 
 \setbeamertemplate{footline}{%
-  \ifnum\c@page=\kyasual@titlepage@page\relax
+  \ifnum\ReadonlyShipoutCounter=\kyasual@titlepage@page\relax
     % title page: no footline
   \else
   \sbox\footline@leftbox{%
