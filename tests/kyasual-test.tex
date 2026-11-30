@@ -1,79 +1,93 @@
-% Test slides for the kyasual theme.
+% Test slides for the kyasual theme: footer, frame numbers, title pages and
+% \alert in titles. Build and check with `make test` (see tests/run.sh).
 %
-% Build from the repository root with `make test`. It builds this file once
-% for each aspect ratio (4:3, 16:9, 16:10) and checks the log; see
-% tests/run.sh. Open the PDFs in tests/build/ to check the layout by eye.
+% Checked automatically for every aspect ratio:
+%   - every page is marked with \expectfooter or \expectnofooter (title pages
+%     through \institute), and the footer is found in the PDF text exactly on
+%     the pages marked \expectfooter;
+%   - the footer warnings are exactly the ones listed below, each once;
+%   - no Overfull \hbox or \vbox.
+% Check by eye: what each frame's comment says.
+%
+% expect-warnings: text@6 date@15 text@15 date@16
 %
 % The aspect ratio is passed in \testaspectratio; 1610 is used when it is not.
 \providecommand{\testaspectratio}{1610}
 \documentclass[aspectratio=\testaspectratio,14pt]{beamer}
 \usepackage{sty/style}
 
+\newcommand{\expectfooter}{{\tiny\color{gray}EXPECTFOOTER}}
+\newcommand{\expectnofooter}{{\tiny\color{gray}EXPECTNOFOOTER}}
+
 \title{kyasual test slides: \alert{alert} on the title page}
 \subtitle{subtitle with \alert{alert}}
 \author{Test Author}
-\institute{Test Univ.}
+\institute{Test Univ. \expectnofooter}
 % short form for the footer, long form for the title page
 \date[2026/11/30]{November 30, 2026}
 \footertext{kyasual test}
 
 \begin{document}
 
-% expected: no footer
+% frame 1. expected: no footer
 \begin{frame}
   \maketitle
 \end{frame}
 
-% expected footer: 2026/11/30 | kyasual test | 2/N
+% frame 2. expected footer: 2026/11/30 | kyasual test | 2/N
 \begin{frame}{Short footer text}
   The footer shows the short date on the left, the free text in the
-  center and the frame number on the right.
+  center and the frame number on the right. \expectfooter
 \end{frame}
 
 \footertext{}
-% expected: empty center
+% frame 3. expected: empty center
 \begin{frame}{Empty footer text}
-  \texttt{\textbackslash footertext\{\}} leaves the center of the footer empty.
+  \texttt{\textbackslash footertext\{\}} leaves the center of the footer
+  empty. \expectfooter
 \end{frame}
 
 \footertext{第99回 日本なんとか学会 年次大会 口頭発表セッションB}
-% expected: Japanese text fits without overlapping, shrunk if needed
+% frame 4. expected: Japanese text fits without overlapping, shrunk if needed
 \begin{frame}{Long Japanese footer text}
   長い日本語の自由記述は，日付とページ番号に重ならないよう，
-  必要なら縮小して1行に収まる．
+  必要なら縮小して1行に収まる． \expectfooter
 \end{frame}
 
 \footertext{Annual Meeting of the Society for Long Conference Names, Session B}
-% expected: English text fits without overlapping, shrunk if needed
+% frame 5. expected: English text fits without overlapping, shrunk if needed
 \begin{frame}{Long English footer text}
   Long free text is scaled down to fit between the date and the frame
-  number.
+  number. \expectfooter
 \end{frame}
 
 \footertext{第99回 日本なんとか学会 年次大会 口頭発表セッションB 発表題目がとても長い場合の表示テスト ／ Annual Meeting of the Society for Long Conference Names}
-% expected: fits on one line, and the build log has a kyasual warning
-% for this frame
+% frame 6. expected: fits on one line; one warning for the text
 \begin{frame}{Too long footer text}
   Text that has to shrink a lot still fits, and the build log warns
-  about it.
+  about it. \expectfooter
 \end{frame}
 
 \footertext{kyasual test}
-% expected: the frame number stays the same on all three pages
+% frame 7. expected: the frame number stays 7 on all three pages
 \begin{frame}{Overlays with \texttt{\textbackslash pause}}
+  \expectfooter
   first \pause second \pause third
 \end{frame}
 
-% expected: \alert{...} on slide 2 only, also in the frame title
+% frame 8. expected: \alert on slide 2 only, in the frame title, the body and
+% the block title; the block title breaks into the same lines on both slides
 \begin{frame}{Overlay \alert<2>{alert} in the title}
+  \expectfooter
   \alert<2>{alerted on slide 2}
-  \pause
-  slide 2
+  \begin{exampleblock}{Overlay: \alert<2>{this part of a long title is underlined only on the second slide of the frame}}
+    \pause slide 2
+  \end{exampleblock}
 \end{frame}
 
-% expected: each page of a broken frame counts as one frame (beamer's
-% standard behavior); the numbers and the progress bar stay consistent
-\begin{frame}[allowframebreaks]{Frame breaks}
+% frames 9 and 10. expected: each page of a broken frame counts as one frame
+% (beamer's standard behavior); the numbers and the progress bar agree
+\begin{frame}[allowframebreaks]{Frame breaks \expectfooter}
   \begin{enumerate}
     \item one \item two \item three \item four \item five \item six
     \item seven \item eight \item nine \item ten \item eleven
@@ -81,47 +95,72 @@
   \end{enumerate}
 \end{frame}
 
-% expected: alert in dark titles is white and underlined, alert in the
-% light bodies and in the textblock title is blue
+% frame 11. expected: alert in dark titles is white and underlined, alert in
+% the light bodies is blue
 \begin{frame}{\alert{Alert} in the frame title}
-  \begin{block}{\alert{Alert} in a block title}
+  \expectfooter
+  \begin{block}{\alert{Alert} in a block title with $x^2$}
     \alert{alert} in a block body
   \end{block}
-  \begin{exampleblock}{\alert{Alert} in an example title}
-    \alert{alert} in an example body
-  \end{exampleblock}
   \begin{alertblock}{\alert{Alert} in an alert title}
     \alert{alert} in an alert body
   \end{alertblock}
 \end{frame}
 
-\begin{frame}{Text block}
+% frame 12. expected: long underlined titles break into lines like normal
+% text, without running past the block
+\begin{frame}{Long \alert{alert} titles}
+  \expectfooter
+  \begin{block}{\alert{A fairly long block title containing several ordinary words which naturally wrap to the following line}}
+    Body
+  \end{block}
+  \begin{alertblock}{\alert{長いブロック見出しの中の強調も，普通の文字と同じように行末で折り返して次の行へ続く}}
+    本文
+  \end{alertblock}
+\end{frame}
+
+% frame 13. expected: alert in the example title is white and underlined,
+% alert in the textblock title is blue (light background)
+\begin{frame}{Example block and text block}
+  \expectfooter
+  \begin{exampleblock}{\alert{Alert} in an example title}
+    \alert{alert} in an example body
+  \end{exampleblock}
   \begin{textblock}{\alert{Alert} in a textblock title}
     \alert{alert} in a textblock body
   \end{textblock}
 \end{frame}
 
-% expected: no footer, and the frame number does not count up
+% not numbered. expected: no footer, and the frame number does not count up
 \begin{frame}[noframenumbering]
   \titlepage
 \end{frame}
 
-% expected: no footer
+% frame 14. expected: no footer
 \begin{frame}[plain]{Plain frame}
-  A \texttt{[plain]} frame has no footer.
+  A \texttt{[plain]} frame has no footer. \expectnofooter
 \end{frame}
 
 \date{Thursday, November 30, 2026, at the Annual Meeting Hall}
-% expected: the long date is shrunk to fit the left region, and the build
-% log has a kyasual warning for this frame
+\footertext{第99回 日本なんとか学会 年次大会 口頭発表セッションB 発表題目がとても長い場合の表示テスト ／ Annual Meeting of the Society for Long Conference Names}
+% frame 15. expected: the long date and the long text both shrink; one
+% warning each, although the frame has three slides
+\begin{frame}{Long date and long text with overlays}
+  \expectfooter
+  first \pause second \pause third
+\end{frame}
+
+\footertext{kyasual test}
+% frame 16. expected: the long date is shrunk to fit the left region; one
+% warning for the date
 \begin{frame}{Long date without a short form}
-  A long date without a short form is scaled down to fit.
+  A long date without a short form is scaled down to fit. \expectfooter
 \end{frame}
 
 \date[2026/11/30]{November 30, 2026}
-% expected footer right: N/N
+% frame 17. expected footer right: 17/17
 \begin{frame}{Last frame}
-  The frame number shows the total number of frames.
+  The frame number shows the total number of frames. \expectfooter
 \end{frame}
 
 \end{document}

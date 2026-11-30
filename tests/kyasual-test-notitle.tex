@@ -1,0 +1,69 @@
+% Test slides for the kyasual theme: a document that starts without a title
+% page, never sets \footertext, and uses title pages in [plain] frames, in
+% frames with overlays and in the middle. Build and check with `make test`
+% (see tests/run.sh; the checks are described in tests/kyasual-test.tex).
+%
+% expect-warnings:
+%
+% The aspect ratio is passed in \testaspectratio; 1610 is used when it is not.
+\providecommand{\testaspectratio}{1610}
+\documentclass[aspectratio=\testaspectratio,14pt]{beamer}
+\usepackage{sty/style}
+
+\newcommand{\expectfooter}{{\tiny\color{gray}EXPECTFOOTER}}
+\newcommand{\expectnofooter}{{\tiny\color{gray}EXPECTNOFOOTER}}
+
+\title{kyasual test slides without a leading title page}
+\author{Test Author}
+\institute{Test Univ. \expectnofooter}
+\date[2026/11/30]{November 30, 2026}
+% \footertext is never set: the center of the footer is empty
+
+\begin{document}
+
+% frame 1. expected: footer with an empty center
+\begin{frame}{Starts without a title page}
+  The first frame has a footer. \expectfooter
+\end{frame}
+
+% frame 2. expected: no footer
+\begin{frame}[plain]
+  \maketitle
+\end{frame}
+
+% frame 3. expected: footer (the frame right after a plain title page)
+\begin{frame}{After a plain title page}
+  \expectfooter
+\end{frame}
+
+% not numbered. expected: no footer
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% frame 4. expected: footer, frame number 4
+\begin{frame}{After a plain, unnumbered title page}
+  \expectfooter
+\end{frame}
+
+% frame 5. expected: no footer on both slides
+\begin{frame}<1-2>
+  \titlepage
+\end{frame}
+
+% frame 6. expected: footer
+\begin{frame}{After a title page with overlays}
+  \expectfooter
+\end{frame}
+
+% frame 7. expected: no footer
+\begin{frame}[plain]{Plain frame}
+  \expectnofooter
+\end{frame}
+
+% frame 8. expected: footer, 8/8
+\begin{frame}{After a plain frame}
+  \expectfooter
+\end{frame}
+
+\end{document}
