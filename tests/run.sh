@@ -9,8 +9,9 @@
 #   - the PDF has no pages, or a page cannot be read;
 #   - a page marked EXPECTFOOTER has no footer, a page marked EXPECTNOFOOTER
 #     has one, or a page has neither or both marks. The footer is recognized
-#     by its frame number "<n>/<total>", read (pdftotext) only from the
-#     bottom right corner of the page, where the footer puts it.
+#     by its frame number: among the words in the bottom 0.8 cm of the page
+#     (pdftotext -bbox), the rightmost one must be "<n>/<total>" and end
+#     within 1 cm of the right edge, where the footer puts it.
 #
 # What these checks do not cover (the layout of the footer, the look of
 # \alert, ...) is noted in the comments of each test file; check it by eye in
@@ -63,21 +64,28 @@ check() {
     echo "cannot read the page size of $pdf"; return
   fi
 
-  # bottom right corner, in points: right 30% of the width, bottom 0.8 cm
-  local cx=$(( width * 7 / 10 )) cw=$(( width - width * 7 / 10 ))
-  local ch=23 cy=$(( height - 23 ))
-
-  local page text corner marks footer
+  local page text words last footer marks
   for page in $(seq 1 "$pages"); do
     if ! text=$(pdftotext -f "$page" -l "$page" -layout "$pdf" - 2> /dev/null); then
       echo "page $page: pdftotext failed"; continue
     fi
-    if ! corner=$(pdftotext -f "$page" -l "$page" -x "$cx" -y "$cy" -W "$cw" -H "$ch" \
-                    "$pdf" - 2> /dev/null); then
-      echo "page $page: pdftotext failed on the footer corner"; continue
+    if ! words=$(pdftotext -f "$page" -l "$page" -bbox "$pdf" - 2> /dev/null); then
+      echo "page $page: pdftotext -bbox failed"; continue
     fi
+    # rightmost word in the bottom 0.8 cm (23 pt): "<xMax> <text>"
+    last=$(echo "$words" | awk -v h="$height" '
+      /<word / {
+        match($0, /xMax="[0-9.]+"/); xmax = substr($0, RSTART + 6, RLENGTH - 7) + 0
+        match($0, /yMin="[0-9.]+"/); ymin = substr($0, RSTART + 6, RLENGTH - 7) + 0
+        word = $0; sub(/.*">/, "", word); sub(/<\/word>.*/, "", word)
+        if (ymin > h - 23 && xmax > best) { best = xmax; text = word }
+      }
+      END { if (best > 0) printf "%d %s", best, text }')
     footer=0
-    echo "$corner" | grep -Eq '^[[:space:]]*[0-9]+/[0-9]+[[:space:]]*$' && footer=1
+    if [[ "$last" =~ ^([0-9]+)\ [0-9]+/[0-9]+$ ]] \
+        && (( BASH_REMATCH[1] > width - 28 )); then
+      footer=1
+    fi
     # neither mark contains the other, so they are found even when pdftotext
     # joins them to the surrounding text
     marks=$(echo "$text" | grep -o 'EXPECTNOFOOTER\|EXPECTFOOTER' | sort -u | tr '\n' ' ')
