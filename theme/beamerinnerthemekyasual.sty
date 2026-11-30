@@ -1,4 +1,21 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Alert on a dark background
+% In the frame title, the block titles and the title page, the alert color
+% would be hard to read on the dark fill. There, \alert keeps the surrounding
+% text color and underlines the text instead. The underline is \CJKunderline
+% of xeCJKfntef (loaded in sty/genshin.sty), which lets the text break into
+% lines like normal text, also in Japanese; without it, \underline is used.
+\def\kyasual@alertondark{%
+  \renewcommand<>{\alert}[1]{\alt##2{\kyasual@underline{##1}}{##1}}}
+\AtBeginDocument{%
+  \@ifundefined{CJKunderline}
+    {\let\kyasual@underline\underline}
+    {\def\kyasual@underline#1{%
+       % draw the line in the text color, not the default black
+       \colorlet{kyasual@underlinecolor}{.}%
+       \CJKunderline[format=\color{kyasual@underlinecolor}]{#1}}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Item
 
 \setbeamertemplate{itemize items}{\filledcircle}
@@ -6,9 +23,9 @@
 \setbeamertemplate{bibliography item}[text]
 
 \newcommand{\okitem}{\item[\okmark]}
-\newcommand{\ngitem}{\item[\textcolor{alerted_text_color}{\ngmark}\hspace{0.1em}]}
+\newcommand{\ngitem}{\item[\textcolor{alerted_block_title_color}{\ngmark}\hspace{0.1em}]}
 \newcommand{\thusitem}{\item[\textcolor{example_block_title_color}\thusmark]}
-\newcommand{\butitem}{\item[\textcolor{alerted_text_color}{\otherwisemark}\hspace{-0.1em}]}
+\newcommand{\butitem}{\item[\textcolor{alerted_block_title_color}{\otherwisemark}\hspace{-0.1em}]}
 \newcommand{\annoitem}{\item[※]}
 
 \newcommand*{\okmark}{\tikz[baseline=(char.base)]{\node(char)[]{};
@@ -54,7 +71,7 @@
 {
   \par\vskip\medskipamount%
   \begin{beamercolorbox}[colsep*=2mm]{block title}
-    \usebeamerfont*{block title}\insertblocktitle%
+    \kyasual@alertondark\usebeamerfont*{block title}\insertblocktitle%
   \end{beamercolorbox}%
   {\parskip0pt\par}%
   \ifbeamercolorempty[bg]{block title}
@@ -69,7 +86,7 @@
 {
   \par\vskip\medskipamount%
   \begin{beamercolorbox}[colsep*=2mm]{block title example}
-    \usebeamerfont*{block title example}\insertblocktitle%
+    \kyasual@alertondark\usebeamerfont*{block title example}\insertblocktitle%
   \end{beamercolorbox}%
   {\parskip0pt\par}%
   \ifbeamercolorempty[bg]{block title example}
@@ -84,7 +101,7 @@
 {
   \par\vskip\medskipamount%
   \begin{beamercolorbox}[colsep*=2mm]{block title alerted}
-    \usebeamerfont*{block title example}\insertblocktitle%
+    \kyasual@alertondark\usebeamerfont*{block title example}\insertblocktitle%
   \end{beamercolorbox}%
   {\parskip0pt\par}%
   \ifbeamercolorempty[bg]{block title alerted}
@@ -101,6 +118,8 @@
     \setbeamercolor{block body}{bg=background_color,fg=normal_text_color}%
     \setbeamerfont{block title}{size = \normalsize, series = \bfseries}%
     \setbeamerfont{block body}{size = \normalsize}%
+    % the title is on the slide background: keep the normal \alert
+    \let\kyasual@alertondark\relax%
     \begin{block}#2{#1}}{\end{block}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

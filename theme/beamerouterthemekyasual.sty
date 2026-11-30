@@ -1,32 +1,50 @@
+\RequirePackage{graphicx}
+
+% Output page that shows a title page; the footline is not drawn on it.
+% The title page template records the page it is typeset for (each slide of a
+% frame is typeset just before it is shipped out as its own page), so nothing
+% has to be reset afterwards, also on [plain] frames where no footline runs.
+% Pages are identified by \ReadonlyShipoutCounter, the number of pages shipped
+% out so far, which unlike the page counter cannot be changed by the user.
+\def\kyasual@titlepage@page{-1}
+
+% Beamer typesets the footline once more at the start of each frame (and at
+% \begin{document}) only to measure its height. Mark that pass, so warnings
+% are given only for the footline that is actually shown, and count frames
+% with an id that, unlike the frame number, never repeats.
+\newif\ifkyasual@measuring
+\newcount\kyasual@frameid
+\let\kyasual@orig@calculateheadfoot\beamer@calculateheadfoot
+\def\beamer@calculateheadfoot{%
+  \global\advance\kyasual@frameid by 1\relax
+  \global\kyasual@measuringtrue
+  \kyasual@orig@calculateheadfoot
+  \global\kyasual@measuringfalse}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Title
 
 \defbeamertemplate*{title page}{crystalline}[1][]{%
+  \xdef\kyasual@titlepage@page{\the\ReadonlyShipoutCounter}%
+  % Drawn relative to the page (needs a second LaTeX run), so the template
+  % takes no space in the frame and does not overflow it.
   \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, ht=\paperheight, sep = 0pt, dp = 0pt, #1]{%
-      title,
-      subtitle,
-      date,
-      institute,
-      author,
-      titlegraphic
-    }
-    \begin{tikzpicture}
-      \useasboundingbox (0,0) rectangle(\paperwidth, \paperheight);
+  \noindent%
+  \begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}]
 
     \fill [
-            color = normal_text_color,
+            color = main_color,
           ] (0, 0.3\paperheight) rectangle(\paperwidth, 1.2\paperheight);
 
 
       \node[above right] at (1.15cm, 0.5em + 0.45\paperheight){%
       \begin{minipage}{\paperwidth-2cm}
-            {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+            {\kyasual@alertondark\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
       \end{minipage}
       };
 
       \node[above right] at (1.15cm, 0.5em + 0.33\paperheight){%
-            {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+            {\kyasual@alertondark\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
       };
 
 
@@ -37,9 +55,7 @@
               \vspace{0.3em}
                 };
 
-      
-    \end{tikzpicture}    
-  \end{beamercolorbox}
+  \end{tikzpicture}%
 }
 
 
@@ -51,21 +67,14 @@
     \begin{tikzpicture}
       \useasboundingbox (0, -1pt) rectangle(\paperwidth,\paperheight);
 
-      \fill [color = normal_text_color] (0, 0pt) rectangle(\paperwidth, 1.3cm);
+      \fill [color = main_color] (0, 0pt) rectangle(\paperwidth, 1.3cm);
       
       \node[right] at (0.3, 0.6cm){
-        \color{frametitle.fg}
+        \color{frametitle.fg}%
+        \kyasual@alertondark%
         \insertframetitle
       };
 
-      
-      \node[above left, font=\large] at (\paperwidth+0.1cm, 0.2cm){
-        \usebeamercolor[fg]{page number in head/foot}%
-        \usebeamerfont{page number in head/foot}%
-        \insertpagenumber%
-        \footnotesize/\inserttotalframenumber
-      };
-       
     \end{tikzpicture}
   \end{beamercolorbox}
 }
@@ -84,7 +93,7 @@
 \progressbar@pbwd = \paperwidth
 \progressbar@pbht = 3pt
 
-% the progress bar
+% the progress bar (drawn inside the tikzpicture of the footline)
 \def\progressbar@progressbar{%
   \progressbar@tmpcounta=\insertframenumber
   \progressbar@tmpcountb=\inserttotalframenumber
@@ -93,28 +102,122 @@
   \multiply\progressbar@tmpdim by \progressbar@tmpcounta
   \divide\progressbar@tmpdim by \progressbar@tmpcountb
   \multiply\progressbar@tmpdim by 100
-
-  \begin{tikzpicture}
-    \fill[color = background_color]
-    (0pt, 0pt) rectangle ++ (\progressbar@pbwd, \progressbar@pbht);
-
-    \usebeamercolor{footline}
-    \fill [color = footline.fg] 
-    (0pt, 0pt) rectangle ++ (\progressbar@tmpdim, \progressbar@pbht);
-  \end{tikzpicture}%
+  \fill [color = footline.fg]
+  (0pt, 0pt) rectangle ++ (\progressbar@tmpdim, \progressbar@pbht);
 }
 
-\setbeamertemplate{footline}{%
-  \ifnum\theframenumber=1%
-  % This is the titleYou can't use `\prevdepth' in horizontal mode frame, do nothing
+% free text shown at the center of the footline: \footertext{...}
+\newcommand{\footertext}[1]{\gdef\insertfootertext{#1}}
+\def\insertfootertext{}
+
+% layout of the footline
+%   left: date, center: free text, right: frame number / total frames.
+%   The left and right regions get the same width (the wider of the two), so
+%   the free text stays centered on the slide and fits in what is left.
+%   Text wider than its region is scaled down to fit on one line.
+\newdimen\footline@height   % height of the color block
+\newdimen\footline@margin   % space between the slide edge and the text
+\newdimen\footline@gap      % space between the regions
+\newdimen\footline@baseline % baseline of the text, from the slide bottom
+\footline@height = 0.6cm
+\footline@margin = 0.55cm
+\footline@gap = 0.4cm
+\footline@baseline = 0.25cm
+% widest the date may be, as a fraction of the slide width
+\def\footline@datemaxfraction{0.3}
+% warn when text has to be scaled below this factor
+\def\footline@minscale{0.7}
+
+\newsavebox\footline@leftbox
+\newsavebox\footline@centerbox
+\newsavebox\footline@rightbox
+\newdimen\footline@side
+\newdimen\footline@avail
+\newdimen\footline@datemax
+
+% \footline@fit{<box>}{<max width>}{<name>}: typeset <box>, scaled down to
+% <max width> if it is wider, and warn if it had to shrink a lot.
+\newcommand{\footline@fit}[3]{%
+  \ifdim\wd#1>#2\relax
+    \ifdim#2>0pt\relax
+      \pgfmathsetmacro\footline@scale{#2/\wd#1}%
+    \else
+      \def\footline@scale{0.01}%
+    \fi
+    \scalebox{\footline@scale}{\usebox#1}%
+    \pgfmathparse{\footline@scale<\footline@minscale ? 1 : 0}%
+    \ifnum\pgfmathresult=1\relax\footline@warn{#3}\fi
   \else
-  \begin{beamercolorbox}[wd=\paperwidth, ht=1cm]{page number in head/foot} 
+    \usebox#1%
+  \fi}
+
+% warn once per frame and region, and not in the measuring pass
+\def\footline@warned@date{0}
+\def\footline@warned@text{0}
+\newcommand{\footline@warn}[1]{%
+  \ifkyasual@measuring\else
+  \expandafter\ifnum\csname footline@warned@#1\endcsname=\kyasual@frameid\relax\else
+    \expandafter\xdef\csname footline@warned@#1\endcsname{\the\kyasual@frameid}%
+    \pgfmathsetmacro\footline@percent{round(100*\footline@scale)}%
+    \PackageWarningNoLine{kyasual}{Footer #1 on frame \insertframenumber\space
+      (PDF page \the\numexpr\ReadonlyShipoutCounter+1\relax) is scaled\MessageBreak
+      to \footline@percent\space percent to fit. Consider a shorter text}%
+  \fi
+  \fi}
+
+\setbeamertemplate{footline}{%
+  \ifnum\ReadonlyShipoutCounter=\kyasual@titlepage@page\relax
+    % title page: no footline
+  \else
+  \sbox\footline@leftbox{%
+    \usebeamercolor[fg]{date in head/foot}%
+    \usebeamerfont{date in head/foot}%
+    \ignorespaces\insertshortdate\unskip}%
+  \sbox\footline@centerbox{%
+    \usebeamercolor[fg]{footer text in head/foot}%
+    \usebeamerfont{footer text in head/foot}%
+    \ignorespaces\insertfootertext\unskip}%
+  \sbox\footline@rightbox{%
+    \usebeamercolor[fg]{page number in head/foot}%
+    \usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber}%
+  % width of each side region
+  \footline@datemax=\footline@datemaxfraction\paperwidth
+  \footline@side=\wd\footline@leftbox
+  \ifdim\footline@side>\footline@datemax \footline@side=\footline@datemax\fi
+  \ifdim\wd\footline@rightbox>\footline@side \footline@side=\wd\footline@rightbox\fi
+  % width left for the free text
+  \footline@avail=\paperwidth
+  \advance\footline@avail by -2\footline@margin
+  \advance\footline@avail by -2\footline@side
+  \advance\footline@avail by -2\footline@gap
+  \begin{beamercolorbox}[wd=\paperwidth, ht=1cm]{page number in head/foot}
     \begin{tikzpicture}
       \useasboundingbox (0,0) rectangle(\paperwidth,\paperheight);
 
+      % the color block
+      \usebeamercolor{footline}
+      \fill [color = footline.bg]
+      (0pt, 0pt) rectangle (\paperwidth, \footline@height);
+
       % the progress bar
       \progressbar@progressbar%
-      
+
+      % left: date
+      \node[anchor=base west, inner sep=0pt] at (\footline@margin, \footline@baseline){%
+        \footline@fit{\footline@leftbox}{\footline@datemax}{date}%
+      };
+
+      % center: free text
+      \node[anchor=base, inner sep=0pt] at (0.5\paperwidth, \footline@baseline){%
+        \footline@fit{\footline@centerbox}{\footline@avail}{text}%
+      };
+
+      % right: frame number
+      \node[anchor=base east, inner sep=0pt] at (\paperwidth-\footline@margin, \footline@baseline){%
+        \usebox\footline@rightbox%
+      };
+
     \end{tikzpicture}
   \end{beamercolorbox}
   \fi
