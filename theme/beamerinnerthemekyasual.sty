@@ -2,9 +2,18 @@
 % Alert on a dark background
 % In the frame title, the block titles and the title page, the alert color
 % would be hard to read on the dark fill. There, \alert keeps the surrounding
-% text color and underlines the text instead.
+% text color and underlines the text instead. The underline is \CJKunderline
+% of xeCJKfntef (loaded in sty/genshin.sty), which lets the text break into
+% lines like normal text, also in Japanese; without it, \underline is used.
 \def\kyasual@alertondark{%
-  \renewcommand<>{\alert}[1]{\alt##2{\underline{##1}}{##1}}}
+  \renewcommand<>{\alert}[1]{\alt##2{\kyasual@underline{##1}}{##1}}}
+\AtBeginDocument{%
+  \@ifundefined{CJKunderline}
+    {\let\kyasual@underline\underline}
+    {\def\kyasual@underline#1{%
+       % draw the line in the text color, not the default black
+       \colorlet{kyasual@underlinecolor}{.}%
+       \CJKunderline[format=\color{kyasual@underlinecolor}]{#1}}}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Item
