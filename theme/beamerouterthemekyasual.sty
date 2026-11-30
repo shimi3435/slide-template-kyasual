@@ -1,25 +1,34 @@
 \RequirePackage{graphicx}
 
-% true while the page being typeset is a title page: the footline is not drawn.
-% Set by the title page template, read and reset by the footline template.
-\newif\ifkyasual@hidefootline
+% Page that shows a title page; the footline is not drawn on it.
+% The title page template records the page it is typeset for (each slide of a
+% frame is typeset just before it is shipped out as its own page), so nothing
+% has to be reset afterwards, also on [plain] frames where no footline runs.
+\def\kyasual@titlepage@page{0}
+
+% Beamer typesets the footline once more at the start of each frame (and at
+% \begin{document}) only to measure its height. Mark that pass, so warnings
+% are given only for the footline that is actually shown, and count frames
+% with an id that, unlike the frame number, never repeats.
+\newif\ifkyasual@measuring
+\newcount\kyasual@frameid
+\let\kyasual@orig@calculateheadfoot\beamer@calculateheadfoot
+\def\beamer@calculateheadfoot{%
+  \global\advance\kyasual@frameid by 1\relax
+  \global\kyasual@measuringtrue
+  \kyasual@orig@calculateheadfoot
+  \global\kyasual@measuringfalse}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Title
 
 \defbeamertemplate*{title page}{crystalline}[1][]{%
-  \global\kyasual@hidefootlinetrue%
+  \xdef\kyasual@titlepage@page{\the\c@page}%
+  % Drawn relative to the page (needs a second LaTeX run), so the template
+  % takes no space in the frame and does not overflow it.
   \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, ht=\paperheight, sep = 0pt, dp = 0pt, #1]{%
-      title,
-      subtitle,
-      date,
-      institute,
-      author,
-      titlegraphic
-    }
-    \begin{tikzpicture}
-      \useasboundingbox (0,0) rectangle(\paperwidth, \paperheight);
+  \noindent%
+  \begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}]
 
     \fill [
             color = main_color,
@@ -44,9 +53,7 @@
               \vspace{0.3em}
                 };
 
-      
-    \end{tikzpicture}    
-  \end{beamercolorbox}
+  \end{tikzpicture}%
 }
 
 
@@ -125,7 +132,6 @@
 \newdimen\footline@side
 \newdimen\footline@avail
 \newdimen\footline@datemax
-\def\footline@lastwarned{}
 
 % \footline@fit{<box>}{<max width>}{<name>}: typeset <box>, scaled down to
 % <max width> if it is wider, and warn if it had to shrink a lot.
@@ -143,21 +149,23 @@
     \usebox#1%
   \fi}
 
-% warn at most once per frame and region
+% warn once per frame and region, and not in the measuring pass
+\def\footline@warned@date{0}
+\def\footline@warned@text{0}
 \newcommand{\footline@warn}[1]{%
-  \edef\footline@thiswarn{#1@\insertframenumber}%
-  \ifx\footline@thiswarn\footline@lastwarned\else
-    \global\let\footline@lastwarned\footline@thiswarn
+  \ifkyasual@measuring\else
+  \expandafter\ifnum\csname footline@warned@#1\endcsname=\kyasual@frameid\relax\else
+    \expandafter\xdef\csname footline@warned@#1\endcsname{\the\kyasual@frameid}%
     \pgfmathsetmacro\footline@percent{round(100*\footline@scale)}%
-    \PackageWarningNoLine{kyasual}{Footer #1 on frame \insertframenumber\space is
-      scaled to \footline@percent\space percent to fit.\MessageBreak
-      Consider a shorter text}%
+    \PackageWarningNoLine{kyasual}{Footer #1 on frame \insertframenumber\space
+      (page \the\c@page) is scaled to\MessageBreak
+      \footline@percent\space percent to fit. Consider a shorter text}%
+  \fi
   \fi}
 
 \setbeamertemplate{footline}{%
-  \ifkyasual@hidefootline
-    % title page: no footline; reset for the next page
-    \global\kyasual@hidefootlinefalse
+  \ifnum\c@page=\kyasual@titlepage@page\relax
+    % title page: no footline
   \else
   \sbox\footline@leftbox{%
     \usebeamercolor[fg]{date in head/foot}%
