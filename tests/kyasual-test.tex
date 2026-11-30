@@ -1,0 +1,127 @@
+% Test slides for the kyasual theme.
+%
+% Build from the repository root with `make test`. It builds this file once
+% for each aspect ratio (4:3, 16:9, 16:10) and checks the log; see
+% tests/run.sh. Open the PDFs in tests/build/ to check the layout by eye.
+%
+% The aspect ratio is passed in \testaspectratio; 1610 is used when it is not.
+\providecommand{\testaspectratio}{1610}
+\documentclass[aspectratio=\testaspectratio,14pt]{beamer}
+\usepackage{sty/style}
+
+\title{kyasual test slides: \alert{alert} on the title page}
+\subtitle{subtitle with \alert{alert}}
+\author{Test Author}
+\institute{Test Univ.}
+% short form for the footer, long form for the title page
+\date[2026/11/30]{November 30, 2026}
+\footertext{kyasual test}
+
+\begin{document}
+
+% expected: no footer
+\begin{frame}
+  \maketitle
+\end{frame}
+
+% expected footer: 2026/11/30 | kyasual test | 2/N
+\begin{frame}{Short footer text}
+  The footer shows the short date on the left, the free text in the
+  center and the frame number on the right.
+\end{frame}
+
+\footertext{}
+% expected: empty center
+\begin{frame}{Empty footer text}
+  \texttt{\textbackslash footertext\{\}} leaves the center of the footer empty.
+\end{frame}
+
+\footertext{第99回 日本なんとか学会 年次大会 口頭発表セッションB}
+% expected: Japanese text fits without overlapping, shrunk if needed
+\begin{frame}{Long Japanese footer text}
+  長い日本語の自由記述は，日付とページ番号に重ならないよう，
+  必要なら縮小して1行に収まる．
+\end{frame}
+
+\footertext{Annual Meeting of the Society for Long Conference Names, Session B}
+% expected: English text fits without overlapping, shrunk if needed
+\begin{frame}{Long English footer text}
+  Long free text is scaled down to fit between the date and the frame
+  number.
+\end{frame}
+
+\footertext{第99回 日本なんとか学会 年次大会 口頭発表セッションB 発表題目がとても長い場合の表示テスト ／ Annual Meeting of the Society for Long Conference Names}
+% expected: fits on one line, and the build log has a kyasual warning
+% for this frame
+\begin{frame}{Too long footer text}
+  Text that has to shrink a lot still fits, and the build log warns
+  about it.
+\end{frame}
+
+\footertext{kyasual test}
+% expected: the frame number stays the same on all three pages
+\begin{frame}{Overlays with \texttt{\textbackslash pause}}
+  first \pause second \pause third
+\end{frame}
+
+% expected: \alert{...} on slide 2 only, also in the frame title
+\begin{frame}{Overlay \alert<2>{alert} in the title}
+  \alert<2>{alerted on slide 2}
+  \pause
+  slide 2
+\end{frame}
+
+% expected: each page of a broken frame counts as one frame (beamer's
+% standard behavior); the numbers and the progress bar stay consistent
+\begin{frame}[allowframebreaks]{Frame breaks}
+  \begin{enumerate}
+    \item one \item two \item three \item four \item five \item six
+    \item seven \item eight \item nine \item ten \item eleven
+    \item twelve \item thirteen \item fourteen
+  \end{enumerate}
+\end{frame}
+
+% expected: alert in dark titles is white and underlined, alert in the
+% light bodies and in the textblock title is blue
+\begin{frame}{\alert{Alert} in the frame title}
+  \begin{block}{\alert{Alert} in a block title}
+    \alert{alert} in a block body
+  \end{block}
+  \begin{exampleblock}{\alert{Alert} in an example title}
+    \alert{alert} in an example body
+  \end{exampleblock}
+  \begin{alertblock}{\alert{Alert} in an alert title}
+    \alert{alert} in an alert body
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Text block}
+  \begin{textblock}{\alert{Alert} in a textblock title}
+    \alert{alert} in a textblock body
+  \end{textblock}
+\end{frame}
+
+% expected: no footer, and the frame number does not count up
+\begin{frame}[noframenumbering]
+  \titlepage
+\end{frame}
+
+% expected: no footer
+\begin{frame}[plain]{Plain frame}
+  A \texttt{[plain]} frame has no footer.
+\end{frame}
+
+\date{Thursday, November 30, 2026, at the Annual Meeting Hall}
+% expected: the long date is shrunk to fit the left region, and the build
+% log has a kyasual warning for this frame
+\begin{frame}{Long date without a short form}
+  A long date without a short form is scaled down to fit.
+\end{frame}
+
+\date[2026/11/30]{November 30, 2026}
+% expected footer right: N/N
+\begin{frame}{Last frame}
+  The frame number shows the total number of frames.
+\end{frame}
+
+\end{document}
