@@ -1,7 +1,14 @@
+\RequirePackage{graphicx}
+
+% true while the page being typeset is a title page: the footline is not drawn.
+% Set by the title page template, read and reset by the footline template.
+\newif\ifkyasual@hidefootline
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Title
 
 \defbeamertemplate*{title page}{crystalline}[1][]{%
+  \global\kyasual@hidefootlinetrue%
   \nointerlineskip%
   \begin{beamercolorbox}[wd=\paperwidth, ht=\paperheight, sep = 0pt, dp = 0pt, #1]{%
       title,
@@ -21,12 +28,12 @@
 
       \node[above right] at (1.15cm, 0.5em + 0.45\paperheight){%
       \begin{minipage}{\paperwidth-2cm}
-            {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+            {\kyasual@alertondark\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
       \end{minipage}
       };
 
       \node[above right] at (1.15cm, 0.5em + 0.33\paperheight){%
-            {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+            {\kyasual@alertondark\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
       };
 
 
@@ -54,7 +61,8 @@
       \fill [color = main_color] (0, 0pt) rectangle(\paperwidth, 1.3cm);
       
       \node[right] at (0.3, 0.6cm){
-        \color{frametitle.fg}
+        \color{frametitle.fg}%
+        \kyasual@alertondark%
         \insertframetitle
       };
 
@@ -90,22 +98,89 @@
 }
 
 % free text shown at the center of the footline: \footertext{...}
-\newcommand{\footertext}[1]{\def\insertfootertext{#1}}
+\newcommand{\footertext}[1]{\gdef\insertfootertext{#1}}
 \def\insertfootertext{}
 
-% height of the footline color block,
-% horizontal margin and baseline height of the footline text
-\newdimen\footline@height
-\newdimen\footline@margin
-\newdimen\footline@baseline
+% layout of the footline
+%   left: date, center: free text, right: frame number / total frames.
+%   The left and right regions get the same width (the wider of the two), so
+%   the free text stays centered on the slide and fits in what is left.
+%   Text wider than its region is scaled down to fit on one line.
+\newdimen\footline@height   % height of the color block
+\newdimen\footline@margin   % space between the slide edge and the text
+\newdimen\footline@gap      % space between the regions
+\newdimen\footline@baseline % baseline of the text, from the slide bottom
 \footline@height = 0.6cm
 \footline@margin = 0.55cm
+\footline@gap = 0.4cm
 \footline@baseline = 0.25cm
+% widest the date may be, as a fraction of the slide width
+\def\footline@datemaxfraction{0.3}
+% warn when text has to be scaled below this factor
+\def\footline@minscale{0.7}
+
+\newsavebox\footline@leftbox
+\newsavebox\footline@centerbox
+\newsavebox\footline@rightbox
+\newdimen\footline@side
+\newdimen\footline@avail
+\newdimen\footline@datemax
+\def\footline@lastwarned{}
+
+% \footline@fit{<box>}{<max width>}{<name>}: typeset <box>, scaled down to
+% <max width> if it is wider, and warn if it had to shrink a lot.
+\newcommand{\footline@fit}[3]{%
+  \ifdim\wd#1>#2\relax
+    \ifdim#2>0pt\relax
+      \pgfmathsetmacro\footline@scale{#2/\wd#1}%
+    \else
+      \def\footline@scale{0.01}%
+    \fi
+    \scalebox{\footline@scale}{\usebox#1}%
+    \pgfmathparse{\footline@scale<\footline@minscale ? 1 : 0}%
+    \ifnum\pgfmathresult=1\relax\footline@warn{#3}\fi
+  \else
+    \usebox#1%
+  \fi}
+
+% warn at most once per frame and region
+\newcommand{\footline@warn}[1]{%
+  \edef\footline@thiswarn{#1@\insertframenumber}%
+  \ifx\footline@thiswarn\footline@lastwarned\else
+    \global\let\footline@lastwarned\footline@thiswarn
+    \pgfmathsetmacro\footline@percent{round(100*\footline@scale)}%
+    \PackageWarningNoLine{kyasual}{Footer #1 on frame \insertframenumber\space is
+      scaled to \footline@percent\space percent to fit.\MessageBreak
+      Consider a shorter text}%
+  \fi}
 
 \setbeamertemplate{footline}{%
-  \ifnum\theframenumber=1%
-  % This is the titleYou can't use `\prevdepth' in horizontal mode frame, do nothing
+  \ifkyasual@hidefootline
+    % title page: no footline; reset for the next page
+    \global\kyasual@hidefootlinefalse
   \else
+  \sbox\footline@leftbox{%
+    \usebeamercolor[fg]{date in head/foot}%
+    \usebeamerfont{date in head/foot}%
+    \ignorespaces\insertshortdate\unskip}%
+  \sbox\footline@centerbox{%
+    \usebeamercolor[fg]{footer text in head/foot}%
+    \usebeamerfont{footer text in head/foot}%
+    \ignorespaces\insertfootertext\unskip}%
+  \sbox\footline@rightbox{%
+    \usebeamercolor[fg]{page number in head/foot}%
+    \usebeamerfont{page number in head/foot}%
+    \insertframenumber/\inserttotalframenumber}%
+  % width of each side region
+  \footline@datemax=\footline@datemaxfraction\paperwidth
+  \footline@side=\wd\footline@leftbox
+  \ifdim\footline@side>\footline@datemax \footline@side=\footline@datemax\fi
+  \ifdim\wd\footline@rightbox>\footline@side \footline@side=\wd\footline@rightbox\fi
+  % width left for the free text
+  \footline@avail=\paperwidth
+  \advance\footline@avail by -2\footline@margin
+  \advance\footline@avail by -2\footline@side
+  \advance\footline@avail by -2\footline@gap
   \begin{beamercolorbox}[wd=\paperwidth, ht=1cm]{page number in head/foot}
     \begin{tikzpicture}
       \useasboundingbox (0,0) rectangle(\paperwidth,\paperheight);
@@ -120,23 +195,17 @@
 
       % left: date
       \node[anchor=base west, inner sep=0pt] at (\footline@margin, \footline@baseline){%
-        \usebeamercolor[fg]{date in head/foot}%
-        \usebeamerfont{date in head/foot}%
-        \insertshortdate%
+        \footline@fit{\footline@leftbox}{\footline@datemax}{date}%
       };
 
       % center: free text
       \node[anchor=base, inner sep=0pt] at (0.5\paperwidth, \footline@baseline){%
-        \usebeamercolor[fg]{footer text in head/foot}%
-        \usebeamerfont{footer text in head/foot}%
-        \insertfootertext%
+        \footline@fit{\footline@centerbox}{\footline@avail}{text}%
       };
 
-      % right: page number
+      % right: frame number
       \node[anchor=base east, inner sep=0pt] at (\paperwidth-\footline@margin, \footline@baseline){%
-        \usebeamercolor[fg]{page number in head/foot}%
-        \usebeamerfont{page number in head/foot}%
-        \insertpagenumber/\inserttotalframenumber%
+        \usebox\footline@rightbox%
       };
 
     \end{tikzpicture}
