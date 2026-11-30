@@ -20,7 +20,9 @@ They do not include the changes in this repository.
 ## Getting Started
 
 ### Prerequisites
-- XeLaTeX (TeX Live), including beamer, xeCJK (with xeCJKfntef) and ulem
+- XeLaTeX (TeX Live) with a LaTeX kernel of 2020-10-01 or later, including
+  beamer, xeCJK (with xeCJKfntef) and ulem. Tested with TeX Live 2023
+  (LaTeX 2023-11-01).
 - latexmk and biber
 - pdfinfo and pdftotext (poppler-utils), only for `make test`
 
@@ -99,8 +101,9 @@ Checked automatically, for every build:
   each the expected number of times;
 - the footer appears exactly on the pages marked to have one: each test page
   is marked `\expectfooter` or `\expectnofooter` (a page with neither or both
-  fails), and the footer is recognized by its `<n>/<total>` in the bottom right
-  corner of the page (pdftotext), so fractions in the body do not count;
+  fails), and the footer is recognized by its frame number: the rightmost word
+  in the bottom 0.8 cm of the page (pdftotext) must be `<n>/<total>` and end at
+  the right margin, so fractions in the body do not count;
 - the PDF has pages and can be read; when pdfinfo or pdftotext fails, the
   test fails.
 
