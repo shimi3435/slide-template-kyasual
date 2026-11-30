@@ -22,7 +22,7 @@ They do not include the changes in this repository.
 ### Prerequisites
 - XeLaTeX (TeX Live), including beamer, xeCJK (with xeCJKfntef) and ulem
 - latexmk and biber
-- pdftotext (poppler-utils), only for `make test`
+- pdfinfo and pdftotext (poppler-utils), only for `make test`
 
 ### Installation
 ```bash
@@ -62,8 +62,10 @@ Every frame has a footer, except frames with the title page (`\maketitle` or
 - Use `\date[short]{long}` to show a shorter date in the footer than on the title page.
 - Leave out `\footertext` to keep the center empty. It can be changed between frames.
 - Text that is too wide for its place is scaled down to fit on one line. When it
-  has to shrink below 70%, the build log shows a `Package kyasual Warning`
-  (once per frame and place); consider a shorter text.
+  has to shrink below 70%, the build log shows a `Package kyasual Warning`;
+  consider a shorter text. The warning is given once per `frame` environment
+  and place: not again for each overlay slide, nor for the continuation pages
+  of an `[allowframebreaks]` frame.
 - Frame numbers count frames, not PDF pages:
   - the number does not change while `\pause` and other overlays step through a frame;
   - each page of an `[allowframebreaks]` frame counts as one frame (beamer's
@@ -74,6 +76,9 @@ Every frame has a footer, except frames with the title page (`\maketitle` or
   reduce the content or use `\begin{frame}[shrink]{...}` to scale it down to fit.
 - The title page is placed relative to the page, so it needs a second LaTeX
   run to be in place (latexmk does this).
+- Changing the page counter (for example `\setcounter{page}{1}`) does not affect
+  which pages show the footer.
+- A title page inside an `[allowframebreaks]` frame is not supported.
 
 ### Alert
 `\alert{...}` is blue in the body. In the frame title, block titles and the title
@@ -92,9 +97,12 @@ Checked automatically, for every build:
 - the log has no `Overfull \hbox` or `Overfull \vbox`;
 - the footer warnings are exactly the ones listed at the top of the test file,
   each the expected number of times;
-- in the PDF text, the footer (its `<n>/<total>`) appears exactly on the pages
-  marked to have one: each test page is marked `\expectfooter` or
-  `\expectnofooter`.
+- the footer appears exactly on the pages marked to have one: each test page
+  is marked `\expectfooter` or `\expectnofooter` (a page with neither or both
+  fails), and the footer is recognized by its `<n>/<total>` in the bottom right
+  corner of the page (pdftotext), so fractions in the body do not count;
+- the PDF has pages and can be read; when pdfinfo or pdftotext fails, the
+  test fails.
 
 Not checked automatically; check by eye in the PDFs in `tests/build/`, where
 each frame's comment in the test file says what to expect:
