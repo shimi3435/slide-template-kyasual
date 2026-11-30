@@ -1,4 +1,12 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Alert on a dark background
+% In the frame title, the block titles and the title page, the alert color
+% would be hard to read on the dark fill. There, \alert keeps the surrounding
+% text color and underlines the text instead.
+\def\kyasual@alertondark{%
+  \renewcommand<>{\alert}[1]{\alt##2{\underline{##1}}{##1}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Item
 
 \setbeamertemplate{itemize items}{\filledcircle}
@@ -54,7 +62,7 @@
 {
   \par\vskip\medskipamount%
   \begin{beamercolorbox}[colsep*=2mm]{block title}
-    \usebeamerfont*{block title}\insertblocktitle%
+    \kyasual@alertondark\usebeamerfont*{block title}\insertblocktitle%
   \end{beamercolorbox}%
   {\parskip0pt\par}%
   \ifbeamercolorempty[bg]{block title}
@@ -69,7 +77,7 @@
 {
   \par\vskip\medskipamount%
   \begin{beamercolorbox}[colsep*=2mm]{block title example}
-    \usebeamerfont*{block title example}\insertblocktitle%
+    \kyasual@alertondark\usebeamerfont*{block title example}\insertblocktitle%
   \end{beamercolorbox}%
   {\parskip0pt\par}%
   \ifbeamercolorempty[bg]{block title example}
@@ -84,7 +92,7 @@
 {
   \par\vskip\medskipamount%
   \begin{beamercolorbox}[colsep*=2mm]{block title alerted}
-    \usebeamerfont*{block title example}\insertblocktitle%
+    \kyasual@alertondark\usebeamerfont*{block title example}\insertblocktitle%
   \end{beamercolorbox}%
   {\parskip0pt\par}%
   \ifbeamercolorempty[bg]{block title alerted}
@@ -101,6 +109,8 @@
     \setbeamercolor{block body}{bg=background_color,fg=normal_text_color}%
     \setbeamerfont{block title}{size = \normalsize, series = \bfseries}%
     \setbeamerfont{block body}{size = \normalsize}%
+    % the title is on the slide background: keep the normal \alert
+    \let\kyasual@alertondark\relax%
     \begin{block}#2{#1}}{\end{block}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
