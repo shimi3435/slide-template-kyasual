@@ -1,0 +1,48 @@
+\documentclass[aspectratio=1610,14pt]{beamer}
+\usepackage{sty/style}
+%
+%%% 発表の情報（ここを書き換える．サブタイトルが不要なら \subtitle ごと削除）
+\title{%
+    発表タイトル
+}
+\subtitle{%
+    サブタイトル
+}
+\author{%
+    発表者名
+}
+\institute[所属略称]{%
+    所属
+}
+% \date[フッター用の短い日付]{タイトルページの日付} のように書き分けられる
+\date{%
+    \today
+}
+% フッター中央の自由記述欄（不要なら削除）
+\footertext{%
+    研究室ゼミ
+}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+%%% 本文（1ファイル = 1セクション）
+% セクションを追加するときは sections/ にファイルを作り，ここに \input を足す．
+\input{sections/01_introduction}
+\input{sections/02_main}
+\input{sections/03_conclusion}
+
+%%% 参考文献（文献は ref.bib に書く）
+\begin{frame}[allowframebreaks]{参考文献}
+    \printbibliography
+\end{frame}
+
+%%% 補足資料（質疑用など）
+% フッターのフレーム総数には補足資料のフレームも含まれる．
+\appendix
+\input{sections/appendix}
+
+\end{document}

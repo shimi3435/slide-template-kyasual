@@ -1,1 +1,36 @@
-tests/build/
+# LaTeX intermediate files
+*.aux
+*.log
+*.nav
+*.snm
+*.toc
+*.out
+*.vrb
+*.fls
+*.fdb_latexmk
+*.bcf
+*.run.xml
+*.bbl
+*.blg
+*.xdv
+*.synctex
+*.synctex.gz
+*.synctex(busy)
+*-SAVE-ERROR
+__latexindent_temp.tex
+
+# Generated presentation PDF (only this path; input figures in fig/ may be PDF)
+/main.pdf
+
+# make preview and make test outputs
+/preview/
+/tests/build/
+
+# Test fixtures of tests/check-log.sh (logs kept on purpose)
+!/tests/check-log/**/*.log
+!/tests/check-log/**/*.blg
+!/tests/check-log/**/*.bcf
+!/tests/check-log/**/*.bbl
+
+# tsuzuri records (writing intents and comments; not shared by default)
+*.tsuzuri/

@@ -1,0 +1,11 @@
+% Built by tests/style-test.sh. With \kyasualbibfile defined before
+% \usepackage{sty/style} (as in sampleslide.tex), only that file is read.
+% expect-datasources: sampleslide.bib
+\documentclass{beamer}
+\newcommand{\kyasualbibfile}{sampleslide.bib}
+\usepackage{sty/style}
+\begin{document}
+\begin{frame}{文献ファイル}
+    sample
+\end{frame}
+\end{document}

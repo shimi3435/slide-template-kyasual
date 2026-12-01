@@ -1,0 +1,6 @@
+[0] Config.pm:307> INFO - This is Biber 2.19
+[164] Biber.pm:4654> INFO - Looking for bibtex file 'ERROR - refs.bib' for section 0
+[168] bibtex.pm:1519> INFO - Found BibTeX data source 'ERROR - refs.bib'
+[170] bibtex.pm:1519> INFO - Found BibTeX data source 'WARN - Duplicate entry key.bib'
+[171] Biber.pm:4654> INFO - Looking for bibtex file 'FATAL - x.bib' for section 0
+[300] Biber.pm:131> INFO - WARNINGS: 0
