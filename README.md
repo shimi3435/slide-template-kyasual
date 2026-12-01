@@ -52,7 +52,7 @@ gh repo create <owner>/<name> --template shimi3435/slide-template-kyasual --priv
 | --- | --- |
 | `make`（`make all`） | `main.tex` をビルドし、`main.pdf` を作る |
 | `make watch` | `main.tex` と、それが読み込むファイル（`sections/`、図、`ref.bib` など）の変更を監視して再ビルドする |
-| `make check` | `main.tex` をビルドし、ログに Overfull `\hbox`/`\vbox`、未定義の参照・引用、フォントにない文字（Missing character）、再実行の要求があれば失敗する |
+| `make check` | `main.tex` をビルドし、ログに Overfull `\hbox`/`\vbox`、未定義・重複の参照・引用・ラベル、フォントにない文字（Missing character）、LaTeX や Biber の再実行の要求があるか、Biber のログ（`main.blg`）にエラーか文献キーの重複があれば失敗する |
 | `make preview` | `main.pdf` の各ページを `preview/main-<n>.png` に書き出す（版面の確認用） |
 | `make sample` | テーマのサンプル `sampleslide.tex` をビルドする（`sampleslide.pdf` を更新する） |
 | `make test` | テーマの回帰テストを行い、続けて `make check` を実行する（後述） |
@@ -93,7 +93,9 @@ gh repo create <owner>/<name> --template shimi3435/slide-template-kyasual --priv
 - 発表で編集するのは、原則として `main.tex`、`sections/`、`fig/`、`ref.bib`、`docs/`、必要なら `scripts/` です。
 - `sty/`、`theme/`、`font/`、サンプル、`tests/` はテーマの説明と回帰確認のためのものです。発表用のリポジトリでも残しておくことを推奨します。
 - パス（`\input`、`\includegraphics`、`ref.bib`）はリポジトリのルートからの相対パスで書きます。
-- `sty/style.sty` は `ref.bib` を読み込みます。サンプルの文献は `sampleslide.bib` にあるので、`ref.bib` は発表の文献だけに書き換えて構いません。
+- `sty/style.sty` は `ref.bib` を読み込みます。
+  `\usepackage{sty/style}` より前に `\newcommand{\kyasualbibfile}{<ファイル名>.bib}` と書くと、`ref.bib` の代わりにそのファイルを読み込みます。
+  サンプルはこの方法で `sampleslide.bib` だけを読み込み、`ref.bib` は読まないので、`ref.bib` は発表の文献だけに書き換えて構いません。
 
 ### セクションを追加する
 
@@ -211,7 +213,12 @@ npx skills add MaryCache/tsuzuri
 make test
 ```
 
-`tests/*.tex` を 4:3、16:9、16:10 でビルドし（`tests/run.sh`）、続けて `make check` を実行します（`main.tex` をルートにビルドし、`tests/check-log.sh` でログを検査）。
+次の3つを順に実行します。
+
+1. `tests/*.tex` を 4:3、16:9、16:10 でビルドして検査する（`tests/run.sh`）。
+2. ログの検査（`tests/check-log.sh`）が、`tests/check-log/` の異常なログを失敗にし、正常なログを通すことを確かめる（`tests/check-log-test.sh`）。
+   `ok-*.log` は成功、`fail-*.log` は失敗、`error-*.log` は読めないログとして扱われる必要があります。同じ名前の `.blg` は Biber のログとして読まれます。
+3. `make check` を実行する（`main.tex` をルートにビルドし、ログを検査する）。
 
 テーマの回帰テストで、ビルドごとに自動で確認すること:
 

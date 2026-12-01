@@ -50,5 +50,8 @@
 \makeatother
 
 %%% citation
-\addbibresource{ref.bib}
+% The bibliography file: ref.bib unless the document defines \kyasualbibfile
+% before \usepackage{sty/style} (sampleslide.tex reads only sampleslide.bib).
+\providecommand{\kyasualbibfile}{ref.bib}
+\addbibresource{\kyasualbibfile}
 \renewcommand\bibfont{\small}
