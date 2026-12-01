@@ -1,0 +1,30 @@
+\section{本論}
+
+\begin{frame}{数式の例}
+    パラメータ $\theta$ を最小二乗法で推定する：
+    \begin{equation}
+        \hat{\theta}
+        = \mathop{\mathrm{arg\,min}}_{\theta}
+          \sum_{i=1}^{N} \bigl( y_i - f(x_i; \theta) \bigr)^2 .
+        \label{eq:least-squares}
+    \end{equation}
+    式~\eqref{eq:least-squares} のように番号で参照できる．
+\end{frame}
+
+% 図は fig/ に PDF や PNG で置き，リポジトリのルートからのパスで読み込む．
+% スクリプトで生成する図は，生成元を scripts/ に残す．
+\begin{frame}{図の例}
+    \begin{figure}
+        \centering
+        \includegraphics[width=4cm]{fig/kya}
+        \caption{図のキャプション}
+    \end{figure}
+\end{frame}
+
+% 文献は ref.bib に追加し，\cite{キー} で引用する．
+\begin{frame}{引用の例}
+    \begin{itemize}
+        \item 先行研究~\cite{example-book} の内容を書く．
+        \item 数値には条件と単位を添える（例：$N = 100$，$\Delta t = 1\,\mathrm{ms}$）．
+    \end{itemize}
+\end{frame}
