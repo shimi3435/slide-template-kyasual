@@ -30,7 +30,7 @@
 
 ## 編集した後の確認
 
-1. `make check` を実行する。ビルドが失敗するか、Overfull `\hbox`/`\vbox`、未定義の参照・引用、`Missing character`（フォントにない文字。斜体の和文など）が出たら直す。
+1. `make check` を実行する。ビルドが失敗するか、Overfull `\hbox`/`\vbox`、未定義の参照・引用、`Missing character`（フォントにない文字）が出たら直す。
 2. `make preview` を実行し、`preview/main-<n>.png` を見て、はみ出し・重なり・文字の小ささがないか確認する。
 3. 確認できなかったこと（ツールがない、画像を見られないなど）は、確認していないと報告する。
 

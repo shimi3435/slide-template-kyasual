@@ -12,10 +12,13 @@
   ItalicFont = ../TimesItalic/TimesItalic.ttf
 ] {GenShinGothic-Regular.ttf}
 
+% Japanese text has no italic shape: italic CJK text (\textit, \emph, titles
+% in the bibliography) is set upright. TimesItalic has no CJK glyphs.
 \setCJKsansfont[
   Path = ./font/GenShinGothic/,
   BoldFont = GenShinGothic-Bold.ttf ,
-  ItalicFont = ../TimesItalic/TimesItalic.ttf
+  ItalicFont = GenShinGothic-Regular.ttf ,
+  BoldItalicFont = GenShinGothic-Bold.ttf
 ] {GenShinGothic-Regular.ttf}
 
 \setCJKmainfont[

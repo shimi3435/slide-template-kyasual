@@ -8,7 +8,7 @@
 #   - an undefined or multiply defined reference or citation;
 #   - a request to run LaTeX or Biber again (the build has not settled);
 #   - a character missing from its font ("Missing character"), which is left
-#     out of the PDF (for example Japanese text set in italics).
+#     out of the PDF.
 # Exit 2 when the log cannot be read.
 #
 # Footer warnings of the kyasual theme ("Package kyasual Warning") are shown

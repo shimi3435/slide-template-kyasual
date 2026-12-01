@@ -160,9 +160,9 @@ gh repo create <owner>/<name> --template shimi3435/slide-template-kyasual --priv
 
 ### 斜体の和文
 
-斜体のフォント（TimesItalic）には和文の文字がないため、斜体になる和文は PDF に表示されません。
-biblatex は書籍の書名などを斜体にするので、`ref.bib` の和文の書名が消えることがあります。
-このときログに `Missing character` が出て、`make check` が失敗します。
+和文には斜体を使いません。
+`\textit`、`\emph`、参考文献の書名（biblatex が斜体にする）など斜体になる箇所でも、和文は直立の源真ゴシックで表示されます。
+欧文は TimesItalic の斜体で表示されます。
 
 ## AI コーディングエージェントで編集する
 
