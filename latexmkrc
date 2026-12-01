@@ -10,5 +10,5 @@ $pdf_mode  = '3'; # .tex -> .dvi -> .pdf
 # latexmk -c / -C: also remove the .bbl (made by biber) ...
 $bibtex_use = 2;
 # ... and these beamer and biblatex files, which latexmk does not remove by
-# itself.
-$clean_ext = 'nav snm vrb run.xml';
+# itself, and the copies latexmk saves after a failed build.
+$clean_ext = 'nav snm vrb run.xml bbl-SAVE-ERROR bcf-SAVE-ERROR';

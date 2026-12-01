@@ -153,6 +153,11 @@ gh repo create <owner>/<name> --template shimi3435/slide-template-kyasual --priv
 背景が暗いフレームタイトル、ブロックのタイトル、タイトルページでは白のままで、代わりに下線が付きます。
 下線（xeCJKfntef の `\CJKunderline`）は通常の文字と同じように改行され、日本語でも改行されます。
 
+### 数式の太字
+
+`\bm` はビルドが止まります（`sty/style.sty` が読み込む unicode-math と bm の組み合わせによるものです）。
+数式の太字には `\symbf{x}`、`\symbf{\theta}` などを使ってください。
+
 ### 斜体の和文
 
 斜体のフォント（TimesItalic）には和文の文字がないため、斜体になる和文は PDF に表示されません。

@@ -16,6 +16,7 @@
 *.synctex
 *.synctex.gz
 *.synctex(busy)
+*-SAVE-ERROR
 __latexindent_temp.tex
 
 # Generated presentation PDF (only this path; input figures in fig/ may be PDF)
