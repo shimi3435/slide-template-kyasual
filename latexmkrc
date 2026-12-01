@@ -6,3 +6,9 @@ $bibtex    = 'upbibtex %O %B';
 $dvipdf    = 'dvipdfmx %O -o %D %S';
 $makeindex = 'mendex %O -o %D %S';
 $pdf_mode  = '3'; # .tex -> .dvi -> .pdf
+
+# latexmk -c / -C: also remove the .bbl (made by biber) ...
+$bibtex_use = 2;
+# ... and these beamer and biblatex files, which latexmk does not remove by
+# itself.
+$clean_ext = 'nav snm vrb run.xml';
