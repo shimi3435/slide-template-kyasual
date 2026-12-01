@@ -9,12 +9,21 @@
 #   - a request to run LaTeX or Biber again (the build has not settled);
 #   - a character missing from its font ("Missing character"), which is left
 #     out of the PDF;
-# or when the Biber log next to it (<file>.blg), if there is one, has
-#   - an ERROR;
+# or when the Biber log next to it (<file>.blg) has
+#   - an ERROR or FATAL message;
 #   - a duplicate entry key (Biber keeps one of the entries and drops the
 #     other, and LaTeX does not report it).
-# Exit 2 when the log is not a readable, non-empty regular file, the .blg
-# exists but cannot be read, or the check itself fails.
+# Messages are recognized by the level field of a Biber log line
+# ("[<n>] <source>> <LEVEL> - <message>"), not by text in the message.
+#
+# When biblatex wrote <file>.bcf (the document uses Biber), the .blg must be
+# a readable, non-empty regular file: latexmk does not run Biber again when
+# only the .blg was removed or emptied, so a missing .blg cannot be told from
+# a clean one. Without a .bcf, a missing .blg is fine.
+#
+# Exit 2 when the log is not a readable, non-empty regular file, the .blg is
+# missing or empty although there is a .bcf, the .blg exists but cannot be
+# read, or the check itself fails.
 #
 # Footer warnings of the kyasual theme ("Package kyasual Warning") and other
 # Biber warnings are shown as notes but do not fail the check.
@@ -33,9 +42,13 @@ if [ $# -ne 1 ]; then
 fi
 log=$1
 blg=${log%.log}.blg
+bcf=${log%.log}.bcf
 
 if [ ! -f "$log" ] || [ ! -r "$log" ] || [ ! -s "$log" ]; then
   die "cannot read $log (not a readable, non-empty regular file)"
+fi
+if [ -e "$bcf" ] && { [ ! -f "$blg" ] || [ ! -r "$blg" ] || [ ! -s "$blg" ]; }; then
+  die "$bcf exists but $blg is missing or empty; run make clean, then build again"
 fi
 if [ -e "$blg" ] && { [ ! -f "$blg" ] || [ ! -r "$blg" ]; }; then
   die "cannot read $blg (not a readable regular file)"
@@ -86,10 +99,13 @@ blg_problems=""
 blg_warnings=""
 blg_notes=""
 if [ -e "$blg" ]; then
-  grep_into blg_problems -E -e 'ERROR - ' -e 'WARN - Duplicate entry key' "$blg"
-  grep_into blg_warnings -E 'WARN - ' "$blg"
+  level='^\[[0-9]+\] [^>]*> '
+  grep_into blg_problems -E \
+    -e "$level(ERROR|FATAL) - " -e "${level}WARN - Duplicate entry key" "$blg"
+  grep_into blg_warnings -E "${level}WARN - " "$blg"
   if [ -n "$blg_warnings" ]; then
-    grep_into blg_notes -v -e 'WARN - Duplicate entry key' <<< "${blg_warnings%$'\n'}"
+    grep_into blg_notes -v -E "${level}WARN - Duplicate entry key" \
+      <<< "${blg_warnings%$'\n'}"
   fi
 fi
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bcf:controlfile version="3.10" bltxversion="3.19" xmlns:bcf="https://sourceforge.net/projects/biblatex">
+  <bcf:bibdata section="0">
+    <bcf:datasource type="file" datatype="bibtex" glob="false">ref.bib</bcf:datasource>
+  </bcf:bibdata>
+</bcf:controlfile>

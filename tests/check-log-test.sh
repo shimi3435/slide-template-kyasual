@@ -3,7 +3,8 @@
 #   ok-*.log    must pass (exit 0);
 #   fail-*.log  must fail (exit 1), with a FAIL line;
 #   error-*.log must be rejected as unreadable (exit 2).
-# A <name>.blg next to a log is read by check-log.sh as its Biber log.
+# A <name>.blg next to a log is read by check-log.sh as its Biber log, and a
+# <name>.bcf marks a document that uses Biber (its .blg is then required).
 # Also checks that a missing log and a directory are rejected (exit 2).
 set -u
 cd "$(dirname "$0")/.."
