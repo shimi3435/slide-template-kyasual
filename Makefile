@@ -16,8 +16,9 @@ watch:
 sample:
 	latexmk $(SAMPLE).tex
 
-# Build the presentation and fail on overfull boxes and undefined references
-# or citations in the log.
+# Build the presentation and fail on overfull boxes, undefined references or
+# citations, missing characters and rerun requests in the log, and on errors
+# and duplicate entry keys in the Biber log (tests/check-log.sh).
 check:
 	$(LATEXMK_BATCH) $(MAIN).tex
 	./tests/check-log.sh $(MAIN).log
@@ -29,11 +30,13 @@ preview:
 	mkdir -p preview
 	pdftoppm -png -r 150 $(MAIN).pdf preview/$(MAIN)
 
-# Theme regression tests, then make check. The presentation is built in the
-# root like make: built with -outdir, xelatex would read a main.bbl left in
-# the root by make and latexmk would run bibtex instead of biber.
+# Theme regression tests, tests of the log check, then make check. The
+# presentation is built in the root like make: built with -outdir, xelatex
+# would read a main.bbl left in the root by make and latexmk would run bibtex
+# instead of biber.
 test:
 	./tests/run.sh
+	./tests/check-log-test.sh
 	$(MAKE) check
 
 # Remove generated files. Keeps the tracked sampleslide.pdf (-c, not -C).
