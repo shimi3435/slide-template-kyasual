@@ -21,7 +21,7 @@ sample:
 # and duplicate entry keys in the Biber log (tests/check-log.sh).
 check:
 	$(LATEXMK_BATCH) $(MAIN).tex
-	./tests/check-log.sh $(MAIN).log
+	./tests/check-log.sh --require-biber $(MAIN).log
 
 # Write each page of main.pdf to preview/main-<n>.png.
 preview:

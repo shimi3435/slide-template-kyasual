@@ -52,7 +52,7 @@ gh repo create <owner>/<name> --template shimi3435/slide-template-kyasual --priv
 | --- | --- |
 | `make`（`make all`） | `main.tex` をビルドし、`main.pdf` を作る |
 | `make watch` | `main.tex` と、それが読み込むファイル（`sections/`、図、`ref.bib` など）の変更を監視して再ビルドする |
-| `make check` | `main.tex` をビルドし、ログに Overfull `\hbox`/`\vbox`、未定義・重複の参照・引用・ラベル、フォントにない文字（Missing character）、LaTeX や Biber の再実行の要求があるか、Biber のログ（`main.blg`）にエラーか文献キーの重複があれば失敗する。Biber を使う文書で `main.blg` がないか空のときも失敗する（`make clean` してからビルドし直す） |
+| `make check` | `main.tex` をビルドし、ログに Overfull `\hbox`/`\vbox`、未定義・重複の参照・引用・ラベル、フォントにない文字（Missing character）、LaTeX や Biber の再実行の要求があるか、Biber のログ（`main.blg`）にエラーか文献キーの重複があれば失敗する。`main.blg` がないか空のときも失敗する（`make clean` してからビルドし直す） |
 | `make preview` | `main.pdf` の各ページを `preview/main-<n>.png` に書き出す（版面の確認用） |
 | `make sample` | テーマのサンプル `sampleslide.tex` をビルドする（`sampleslide.pdf` を更新する） |
 | `make test` | テーマの回帰テストを行い、続けて `make check` を実行する（後述） |
@@ -218,7 +218,7 @@ make test
 1. `tests/*.tex` を 4:3、16:9、16:10 でビルドして検査する（`tests/run.sh`）。
 2. `tests/style/*.tex` をビルドし、`sty/style.sty` が読み込む文献ファイルが各ファイルの `% expect-datasources:` の行と一致すること（`\kyasualbibfile` の切り替え）と、斜体・太字斜体の和文が欠けないこと（ログに `Missing character` がない）を確かめる（`tests/style-test.sh`）。
 3. ログの検査（`tests/check-log.sh`）が、`tests/check-log/` の異常なログを失敗にし、正常なログを通すことを確かめる（`tests/check-log-test.sh`）。
-   `ok-*.log` は成功、`fail-*.log` は失敗、`error-*.log` は読めないログとして扱われる必要があります。同じ名前の `.blg` は Biber のログとして読まれ、`.bcf` があると Biber を使う文書として `.blg` が必須になります。
+   `ok-*.log` は成功、`fail-*.log` は失敗、`error-*.log` は読めないログとして扱われる必要があります。同じ名前の `.blg` は Biber のログとして読まれ、`.bcf` があると Biber を使う文書として `.blg` が必須になります。`tests/check-log/require-biber/` のログは、`make check` と同じく `--require-biber`（`.blg` を常に必須にする）を付けて検査します。
 4. `make check` を実行する（`main.tex` をルートにビルドし、ログを検査する）。
 
 テーマの回帰テストで、ビルドごとに自動で確認すること:

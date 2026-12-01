@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check the log of a finished build (used by make check and make test).
 #
-# Usage: tests/check-log.sh <file.log>
+# Usage: tests/check-log.sh [--require-biber] <file.log>
 #
 # Fails (exit 1) when the log has
 #   - an Overfull \hbox or \vbox;
@@ -16,14 +16,16 @@
 # Messages are recognized by the level field of a Biber log line
 # ("[<n>] <source>> <LEVEL> - <message>"), not by text in the message.
 #
-# When biblatex wrote <file>.bcf (the document uses Biber), the .blg must be
-# a readable, non-empty regular file: latexmk does not run Biber again when
-# only the .blg was removed or emptied, so a missing .blg cannot be told from
-# a clean one. Without a .bcf, a missing .blg is fine.
+# The .blg must be a readable, non-empty regular file with --require-biber
+# (make check uses it: main.tex always uses Biber through sty/style.sty), and
+# also when biblatex wrote <file>.bcf. latexmk does not run Biber again when
+# only the .blg (or the .bcf and the .blg) was removed or emptied, so a
+# missing .blg cannot be told from a clean one. Otherwise a missing .blg is
+# fine.
 #
 # Exit 2 when the log is not a readable, non-empty regular file, the .blg is
-# missing or empty although there is a .bcf, the .blg exists but cannot be
-# read, or the check itself fails.
+# required but missing or empty, the .blg exists but cannot be read, or the
+# check itself fails.
 #
 # Footer warnings of the kyasual theme ("Package kyasual Warning") and other
 # Biber warnings are shown as notes but do not fail the check.
@@ -36,8 +38,13 @@ die() {
   exit 2
 }
 
+require_biber=0
+if [ "${1-}" = --require-biber ]; then
+  require_biber=1
+  shift
+fi
 if [ $# -ne 1 ]; then
-  echo "usage: $0 <file.log>" >&2
+  echo "usage: $0 [--require-biber] <file.log>" >&2
   exit 2
 fi
 log=$1
@@ -47,8 +54,9 @@ bcf=${log%.log}.bcf
 if [ ! -f "$log" ] || [ ! -r "$log" ] || [ ! -s "$log" ]; then
   die "cannot read $log (not a readable, non-empty regular file)"
 fi
-if [ -e "$bcf" ] && { [ ! -f "$blg" ] || [ ! -r "$blg" ] || [ ! -s "$blg" ]; }; then
-  die "$bcf exists but $blg is missing or empty; run make clean, then build again"
+if { [ $require_biber = 1 ] || [ -e "$bcf" ]; } \
+    && { [ ! -f "$blg" ] || [ ! -r "$blg" ] || [ ! -s "$blg" ]; }; then
+  die "the Biber log $blg is missing or empty; run make clean, then build again"
 fi
 if [ -e "$blg" ] && { [ ! -f "$blg" ] || [ ! -r "$blg" ]; }; then
   die "cannot read $blg (not a readable regular file)"

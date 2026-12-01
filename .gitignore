@@ -27,9 +27,10 @@ __latexindent_temp.tex
 /tests/build/
 
 # Test fixtures of tests/check-log.sh (logs kept on purpose)
-!/tests/check-log/*.log
-!/tests/check-log/*.blg
-!/tests/check-log/*.bcf
+!/tests/check-log/**/*.log
+!/tests/check-log/**/*.blg
+!/tests/check-log/**/*.bcf
+!/tests/check-log/**/*.bbl
 
 # tsuzuri records (writing intents and comments; not shared by default)
 *.tsuzuri/
