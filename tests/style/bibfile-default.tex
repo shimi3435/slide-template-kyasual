@@ -1,0 +1,12 @@
+% Built by tests/style-test.sh. Without \kyasualbibfile, sty/style.sty reads
+% ref.bib only. Japanese text in italics must not be left out of the PDF.
+% expect-datasources: ref.bib
+\documentclass{beamer}
+\usepackage{sty/style}
+\begin{document}
+\begin{frame}{和文の斜体}
+    \textit{斜体の和文 italic}\\
+    \textbf{\textit{太字斜体の和文 bold italic}}\\
+    \emph{強調の和文 emph}
+\end{frame}
+\end{document}

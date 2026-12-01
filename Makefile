@@ -30,12 +30,14 @@ preview:
 	mkdir -p preview
 	pdftoppm -png -r 150 $(MAIN).pdf preview/$(MAIN)
 
-# Theme regression tests, tests of the log check, then make check. The
-# presentation is built in the root like make: built with -outdir, xelatex
-# would read a main.bbl left in the root by make and latexmk would run bibtex
-# instead of biber.
+# Theme regression tests, tests of sty/style.sty (bibliography file, italic
+# Japanese text), tests of the log check, then make check. The presentation is
+# built in the root like make: built with -outdir, xelatex would read a
+# main.bbl left in the root by make and latexmk would run bibtex instead of
+# biber.
 test:
 	./tests/run.sh
+	./tests/style-test.sh
 	./tests/check-log-test.sh
 	$(MAKE) check
 
